@@ -81,7 +81,7 @@ public class Profile {
     public const int Rail=1;
     public const int Zen=2;
     public const int Silver=3;
-    public const int Promilia=4,Endfield=5;
+    public const int Promilia=4,Endfield=5,Lumin=6;
     public const int PlayerOnly=7;
     // Null identifies profiles saved before passthrough was configured per game.
     public bool? Through {get;set;}
@@ -94,10 +94,12 @@ public class Profile {
         Zen=>"ZenlessZoneZero",
         Promilia=>"AzurPromilia",
         Endfield=>"Endfield",
+        Lumin=>"Lumin",
         Silver=>"SilverPalaceClient-Win64-Shipping|SilverPalaceClient",
         _=>""
     };
-    public static bool Supported(int game)=>GameProcesses(game).Length!=0;
+    // Foreground binding alone does not provide game-specific screen detection.
+    public static bool Supported(int game)=>game is 0 or Rail or Zen or Silver or Promilia or Endfield;
     public static double[] DefaultMap(int game)=>game switch{
         0=>[167d/1920,125d/1080,214d/1920],
         Zen=>[1640d/1920,288d/1080,208d/1920],
@@ -136,6 +138,7 @@ public class Settings {
     public bool RailDefaultsApplied {get;set;}
     public bool SilverMapUpdated {get;set;}
     public bool SilverDefaultsApplied {get;set;}
+    public bool ProcessDefaultsApplied {get;set;}
     public bool Speech {get;set;}=true;
     public bool CenterPrompts {get;set;}=true;
     public bool? Steps {get;set;}
@@ -255,6 +258,12 @@ public class Settings {
             if(silver.Pip.SequenceEqual(new double[]{.735,.04,440}))silver.Pip=stock.Pip;
         }
         SilverDefaultsApplied=true;
+        // Fill old blank bindings once. A later manual clear must stay cleared.
+        if(!ProcessDefaultsApplied){
+            for(int i=0;i<Profile.PlayerOnly;i++)
+                if(string.IsNullOrWhiteSpace(Profiles[i].Process))Profiles[i].Process=Profile.GameProcesses(i);
+            ProcessDefaultsApplied=true;
+        }
         if(!SilverMapUpdated){
             if(silver.Region.SequenceEqual(new double[]{139d/1920,149d/1080,200d/1920}))
                 silver.Region=Profile.DefaultMap(Profile.Silver);
@@ -287,7 +296,7 @@ public class Settings {
         return new(){Steps=true};
     }
     public void Save(){
-        UpdatedMaps31=ZenDefaultsApplied=RailDefaultsApplied=SilverDefaultsApplied=SilverMapUpdated=true;
+        UpdatedMaps31=ZenDefaultsApplied=RailDefaultsApplied=SilverDefaultsApplied=SilverMapUpdated=ProcessDefaultsApplied=true;
         File.WriteAllText(FileName+".tmp",JsonSerializer.Serialize(this,new JsonSerializerOptions{WriteIndented=true}));
         if(File.Exists(FileName))File.Replace(FileName+".tmp",FileName,FileName+".bak");
         else File.Move(FileName+".tmp",FileName);

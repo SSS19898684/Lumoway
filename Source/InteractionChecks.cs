@@ -245,6 +245,47 @@ partial class Main {
         Flip("分 P 结束提醒");Check(!s.EndingNotice,"ending independent");
         for(int i=0;i<s.Profiles.Length;i++){
             var p=s.Profiles[i];ShowPage(i);UpdateLayout();
+            Check(Has(page,"选择游戏窗口")==(i==Profile.PlayerOnly),"window picker only on generic "+i);
+            if(i==Profile.PlayerOnly){
+                var change=ButtonFor("更换窗口");
+                void OnPicker(Action<ProcessPicker> act)=>Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle,new Action(()=>{
+                    var picker=OwnedWindows.OfType<ProcessPicker>().Single();
+                    try{act(picker);}finally{if(picker.IsVisible)picker.Close();}
+                }));
+                Check(!change.IsVisible&&Has(page,"不限制窗口"),"unrestricted by default");
+                OnPicker(w=>Click("取消",w));Flip("选择游戏窗口");
+                Check(!change.IsVisible&&p.Process=="","cancel restores unbound switch");
+                string chosen="";
+                OnPicker(w=>{
+                    var search=Tree(w).OfType<TextBox>().Single();
+                    search.Text="impossible|process";
+                    Check(Has(w,"没有匹配的进程。请先启动游戏，再点刷新。"),"empty search");
+                    var all=Tree(w).OfType<CheckBox>().Single();
+                    all.IsChecked=true;all.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Click("刷新",w);
+                    Check(!Tree(w).OfType<Button>().Any(b=>b.Content is Grid),"refresh retains query");
+                    search.Clear();
+                    var row=Tree(w).OfType<Button>().First(b=>b.Content is Grid);
+                    var exe=Tree(row).OfType<TextBlock>().Last(t=>t.Text.EndsWith(".exe")).Text;
+                    chosen=exe[..^4];search.Text=exe.ToUpperInvariant();
+                    Click(exe,w);
+                });
+                Flip("选择游戏窗口");
+                Check(chosen.Length>0&&p.Process==chosen&&Settings.Load().Profiles[i].Process==chosen&&change.IsVisible,"bind running process");
+                OnPicker(w=>Click("取消",w));Click("更换窗口");
+                Check(p.Process==chosen&&change.IsVisible,"cancel replacement keeps binding");
+                OnPicker(w=>{
+                    var row=Tree(w).OfType<Button>().FirstOrDefault(b=>b.Content is Grid);
+                    if(row==null){Click("取消",w);return;}
+                    var texts=Tree(row).OfType<TextBlock>().ToArray();
+                    chosen=texts.Last().Text[..^4];
+                    row.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                });
+                Click("更换窗口");
+                Check(p.Process==chosen&&Settings.Load().Profiles[i].Process==chosen,"replace with visible window");
+                Flip("选择游戏窗口");
+                Check(Settings.Load().Profiles[i].Process==""&&!change.IsVisible,"switch off clears binding");
+            }
             Check(p.Through==(i==Profile.Silver),"initial pass "+i);
             Flip("鼠标穿透");Check(p.Through==(i!=Profile.Silver),"pass toggle "+i);
             if(p.Through==true){
@@ -269,8 +310,11 @@ partial class Main {
             }
             p.MapSize=285;p.MapPosition=[.2,.3];Click("重置放大图");
             Check(p.MapSize==null&&p.MapPosition==null&&p.Map,"reset inset only "+i);
-            Click("高级设置   ▾");var field=Tree(page).OfType<TextBox>().Single();field.Text=" example.exe | client.exe ";
+            Click("高级设置   ▾");var field=Tree(page).OfType<TextBox>().Single();
+            Check(field.Text==Profile.GameProcesses(i)&&(field.Text.Length>0)==(i!=Profile.PlayerOnly),"prefilled binding "+i);
+            field.Text=" example.exe | client.exe ";
             Click("保存");Check(Settings.Load().Profiles[i].Process=="example|client","binding "+i);
+            if(i==Profile.PlayerOnly)Check(ButtonFor("更换窗口").IsVisible&&Has(page,"example.exe / client.exe"),"advanced binding sync");
             Click("高级设置   ▴");Check(!field.IsVisible,"collapse advanced "+i);
             Click("高级设置   ▾");Click("重置此配置");Check(p.Process=="example|client","cancel reset "+i);
             acceptChange=true;Click("重置此配置");acceptChange=false;

@@ -141,6 +141,18 @@ static class OverlayChecks {
         VideoMapChecks.Run(Check);
         bool MouseDefaults(Settings value)=>value.Profiles.Select((p,i)=>p.Through==(i==Profile.Silver)&&!p.ForegroundOnly).All(x=>x);
         Check(MouseDefaults(new Settings()),"only Silver starts with passthrough");
+        var bindings=new Settings{UpdatedMaps31=true,ZenDefaultsApplied=true,RailDefaultsApplied=true,SilverDefaultsApplied=true};
+        foreach(var item in bindings.Profiles)item.Process="";
+        bindings.Upgrade();
+        Check(bindings.Profiles.Select(p=>p.Process).SequenceEqual(new[]{
+            "YuanShen|GenshinImpact","StarRail","ZenlessZoneZero","SilverPalaceClient-Win64-Shipping|SilverPalaceClient",
+            "AzurPromilia","Endfield","Lumin",""}),"legacy game bindings filled, generic unrestricted");
+        Check(!Profile.Supported(Profile.Lumin)&&!bindings.Profiles[Profile.Lumin].Combat&&
+            !bindings.Profiles[Profile.Lumin].Compass&&!bindings.Profiles[Profile.Lumin].Map,"Lumin binding without smart detection");
+        bindings.Profiles[Profile.Lumin].Process="";
+        bindings=JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(bindings))!;
+        bindings.Upgrade();
+        Check(bindings.Profiles[Profile.Lumin].Process=="","explicit Lumin unbind persists");
         foreach(bool globalThrough in new[]{false,true}){
             var json=JsonSerializer.Serialize(new{Through=globalThrough,GuardGameMouse=globalThrough,Profiles=Settings.Games.Select(_=>new {Process="fixture"})});
             var upgraded=JsonSerializer.Deserialize<Settings>(json)!;

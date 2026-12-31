@@ -387,6 +387,37 @@ partial class Main:Window {
             try{if(new LayoutEditor(s,i).ShowDialog()==true)Refresh();}
             finally{Show();}
         },true));
+        var proc=Field(p.Process);proc.Width=silver?285:210;
+        Action syncBinding=()=>{};
+        if(generic){
+            var label=Txt("",13,paper?Teal:Mint,true);
+            label.MaxWidth=185;
+            void Pick(){
+                var dialog=new ProcessPicker{Owner=this};
+                if(dialog.ShowDialog()==true){
+                    proc.Text=p.Process=dialog.Selection;
+                    Save();
+                }
+                syncBinding();
+            }
+            var change=Small("更换窗口",Pick);
+            var enabled=Toggle(p.Process.Length>0,on=>{
+                if(on){Pick();return;}
+                proc.Text=p.Process="";
+                syncBinding();Save();
+            });
+            enabled.ToolTip="开启后选择游戏窗口，关闭后解除绑定";
+            syncBinding=()=>{
+                bool bound=p.Process.Length>0;
+                enabled.IsChecked=bound;
+                change.Visibility=Visible(bound);
+                label.Text=bound?string.Join(" / ",p.Process.Split('|').Select(n=>n+".exe")):"不限制窗口";
+                label.ToolTip=label.Text;
+            };
+            syncBinding();
+            Item("选择游戏窗口","仅在所选游戏位于前台时显示四向文字和放大的视频小地图。视频和全局快捷键不受影响。",
+                H(label,change.Space(10),enabled.Space(14)));
+        }
         Section("画中画");
         Scale("画中画宽度","拖动标题栏定位，滚轮或拖动右侧 ↔ 调大小。",p.Pip[2],300,850,10," px",x=>p.Pip[2]=x);
         var mode=new StackPanel{Margin=new(20,0,0,0),Visibility=p.Through==true?Visibility.Visible:Visibility.Collapsed};
@@ -454,12 +485,11 @@ partial class Main:Window {
             advanced.Visibility=Visible(show);expand!.Content=show?"高级设置   ▴":"高级设置   ▾";
         });
         page.Children.Add(expand.Space(0,14,0,8));
-        var proc=Field(p.Process);proc.Width=silver?285:210;
-        if(silver)proc.ToolTip=Profile.GameProcesses(i);
-        Item("绑定进程名",generic?"多个名称用 | 隔开，可带 .exe。留空时不限制前台游戏。":"不含 .exe，多个名称用 | 隔开。留空不检测。",H(proc,Btn("保存",()=>{
+        if(!generic)proc.ToolTip="默认进程名："+Profile.GameProcesses(i);
+        Item("绑定进程名",generic?"多个名称用 | 隔开，可带 .exe。留空时不限制前台游戏。":"通常无需修改。多个名称用 | 隔开，留空不检测。",H(proc,Btn("保存",()=>{
             p.Process=string.Join("|",proc.Text.Split('|',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
                 .Select(name=>Regex.Replace(name,@"\.exe$","",RegexOptions.IgnoreCase)));
-            proc.Text=p.Process;Save();
+            proc.Text=p.Process;syncBinding();Save();
         }).Space(8)),advanced);
 
         Item("恢复默认设置","仅恢复当前配置，探索记录和收藏不变。",Btn("重置此配置",()=>{
