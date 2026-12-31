@@ -5,6 +5,8 @@ namespace GuideRunner;
 partial class Main:Window {
     readonly Settings s=Settings.Load();
     readonly StackPanel nav=new(),page=new();
+    readonly ScrollViewer navScroll=new(){VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
+    readonly List<(Button button,Thickness padding)> navButtons=[];
     readonly ScrollViewer scroll=new(){VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
     readonly TextBlock accountIcon=Icon("\uE77B",Mint,16),localIcon=Icon("\uE73E",Mint,13);
     readonly TextBlock accountLabel=Txt(BiliSession.Label,14,White,true);
@@ -14,8 +16,11 @@ partial class Main:Window {
     int current=-1;
     public Main(bool demo=false){
         this.demo=demo;Title="伴途   ·   lumoway";Background=Br(Ink);Foreground=Br(White);
-        FontFamily=new FontFamily("Microsoft YaHei UI");Width=1090;Height=756;MinWidth=895;MinHeight=620;
-        WindowStartupLocation=WindowStartupLocation.CenterScreen;MaxHeight=SystemParameters.WorkArea.Height;Height=Math.Min(Height,MaxHeight);
+        FontFamily=new FontFamily("Microsoft YaHei UI");
+        var work=SystemParameters.WorkArea;
+        Width=Math.Min(1090,work.Width);MinWidth=Math.Min(895,work.Width);
+        MaxHeight=work.Height;MinHeight=Math.Min(620,MaxHeight);Height=Math.Min(800,MaxHeight);
+        WindowStartupLocation=WindowStartupLocation.CenterScreen;
         var side=rail;
         var brand=classicBrand=Brand(false);
         DockPanel.SetDock(brand,Dock.Top);side.Children.Add(brand);
@@ -30,7 +35,8 @@ partial class Main:Window {
         appearance=Btn("",SwitchTheme);
         var foot=V(appearance,H(localIcon,Txt("本地运行  ·  v"+AppVersion,12,Soft).Space(9)).Space(13,8,0,0)).Space(12,6,12,12);
         DockPanel.SetDock(foot,Dock.Bottom);side.Children.Add(foot);
-        side.Children.Add(new ScrollViewer{Content=nav,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
+        navScroll.Content=nav;side.Children.Add(navScroll);
+        navScroll.SizeChanged+=(_,e)=>{if(e.HeightChanged)FitSidebar();};
         var root=shell;DockPanel.SetDock(side,Dock.Left);root.Children.Add(side);
         scroll.Content=page;page.Margin=new(30,25,30,30);root.Children.Add(scroll);Content=root;
         Closing+=(_,_)=>{closingMain=true;player?.Close();s.Save();};
@@ -38,7 +44,7 @@ partial class Main:Window {
     }
     public void ShowPage(int index){
         if(current!=index)undoStar=null;
-        accountLabel.Text=BiliSession.Label;current=index;page.Children.Clear();nav.Children.Clear();scroll.ScrollToTop();
+        accountLabel.Text=BiliSession.Label;current=index;page.Children.Clear();nav.Children.Clear();navButtons.Clear();scroll.ScrollToTop();
         StyleWindow(index);
         void Nav(int id,string icon,string name){
             bool on=id==index,active=s.Active==id;
@@ -49,12 +55,13 @@ partial class Main:Window {
             b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
             b.MouseEnter+=(_,_)=>b.Background=Br("#263747");
             b.MouseLeave+=(_,_)=>b.Background=Br(on?"#203D43":PanelColor);
-            nav.Children.Add(b.Space(12,1,12,1));
+            AddNavButton(b);
         }
         Nav(-1,"\uE80F","我的旅程");Nav(-5,"\uE734","视频收藏");Nav(-2,"\uE81C","探索记录");Nav(-3,"\uE713","通用设置");Nav(-4,"\uE765","快捷键");
         nav.Children.Add(wind ? WindDivider("游戏适配").Space(22,12,20,6) : Txt("游戏适配",12,Soft,true).Space(26,16,0,6));
         string[] glyphs=["\uE7AD","\uE735","\uE916","\uE80F","\uE7C1","\uE943","\uE8D4","\uE714"];
         for(int i=0;i<Settings.Games.Length;i++)Nav(i,glyphs[i],Settings.Games[i]);
+        FitSidebar();
         if(index==Profile.PlayerOnly){
             var selectedLink=(FrameworkElement)nav.Children[nav.Children.Count-1];
             selectedLink.Loaded+=(_,_)=>selectedLink.BringIntoView();
@@ -63,6 +70,25 @@ partial class Main:Window {
         switch(index){case -1:Home();break;case -5:Library();break;case -2:History();break;case -3:General();break;case -4:Keys();break;default:Game(index);break;}
         if(index is -1 or -2 or -5)UndoRow();
         page.Children.Add(status.Space(0,12));
+    }
+    void AddNavButton(Button button){
+        navButtons.Add((button,button.Padding));
+        nav.Children.Add(button.Space(12,1,12,1));
+    }
+    void FitSidebar(){
+        // Keep labels and portraits at their normal size on short desktops.
+        if(navScroll.ActualHeight<=0||navButtons.Count==0)return;
+        bool compact=rail.ActualHeight<650;
+        classicBrand.Margin=windBrand.Margin=compact?new(19,5,0,5):new(19,16,0,15);
+        accountButton.Margin=new(12,0,12,compact?3:12);
+        nav.Measure(new Size(rail.Width,double.PositiveInfinity));
+        double fixedHeight=nav.DesiredSize.Height-navButtons.Sum(x=>x.button.Padding.Top+x.button.Padding.Bottom);
+        double padding=navButtons.Sum(x=>x.padding.Top+x.padding.Bottom);
+        double scale=Math.Clamp((navScroll.ActualHeight-fixedHeight-2)/padding,0,1);
+        navScroll.VerticalScrollBarVisibility=fixedHeight+2<=navScroll.ActualHeight?
+            ScrollBarVisibility.Disabled:ScrollBarVisibility.Auto;
+        foreach(var (button,p) in navButtons)
+            button.Padding=new(p.Left,p.Top*scale,p.Right,p.Bottom*scale);
     }
     static FrameworkElement NavLabel(int id,string name,string color,bool strong,string muted){
         var label=Txt(name,14,color,strong);

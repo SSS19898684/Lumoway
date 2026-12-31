@@ -1,4 +1,4 @@
-﻿伴途 lumoway 1.0  |  Windows 10 / 11 x64
+﻿伴途 lumoway 1.0.1  |  Windows 10 / 11 x64
 
 开始探索
 1. 把整个 ZIP 解压到可写目录，双击「伴途.exe」。请保留旁边的 App 文件夹。

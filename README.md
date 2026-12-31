@@ -1,14 +1,14 @@
-# 伴途 lumoway 1.0
+# 伴途 lumoway 1.0.1
 
 我给自己做的 Windows 游戏攻略播放器。把 B 站攻略放在游戏旁边，按 **Alt + C** 就能暂停或继续，没听清时按 **Alt + X** 退回 5 秒，不用切出游戏。
 
-[下载标准版（Windows x64，约 134 MB）](https://github.com/SSS19898684/Lumoway/releases/download/v1.0.0/Lumoway-1.0.0-win-x64.zip) · [所有版本](https://github.com/SSS19898684/Lumoway/releases) · [简明说明书](Source/使用说明.txt) · [反馈问题](https://github.com/SSS19898684/Lumoway/issues)
+[下载标准版（Windows x64，约 134 MB）](https://github.com/SSS19898684/Lumoway/releases/download/v1.0.1/Lumoway-1.0.1-win-x64.zip) · [所有版本](https://github.com/SSS19898684/Lumoway/releases) · [简明说明书](Source/使用说明.txt) · [反馈问题](https://github.com/SSS19898684/Lumoway/issues)
 
 ![我的旅程与攻略链接输入框](docs/journey-link.png)
 
 ## 第一次使用
 
-1. 在 Windows 10 / 11 x64 上解压整个文件夹，双击 **伴途.exe**。标准版使用系统 WebView2，缺少时可选[自带 WebView2 的完整版](https://github.com/SSS19898684/Lumoway/releases/download/v1.0.0/Lumoway-1.0.0-offline-win-x64.zip)。观看在线攻略需要联网。
+1. 在 Windows 10 / 11 x64 上解压整个文件夹，双击 **伴途.exe**。标准版使用系统 WebView2，缺少时可选[自带 WebView2 的完整版](https://github.com/SSS19898684/Lumoway/releases/download/v1.0.1/Lumoway-1.0.1-offline-win-x64.zip)。观看在线攻略需要联网。
 2. 在左侧选择游戏并启用配置。找不到游戏就用 **百搭小窗**。
 3. 在「我的旅程」粘贴 B 站链接或 BV 号，点「开始探索」。用 **Alt + F11** 切换网页和画中画。
 

@@ -72,7 +72,7 @@ partial class Main {
             b.MouseEnter+=(_,_)=>b.Background=Br(lightVariant?skin.RailButton:darkJourney?skin.Line:"#324C65");
             b.MouseLeave+=(_,_)=>b.Background=fill;
         }
-        nav.Children.Add(b.Space(12,1,12,1));
+        AddNavButton(b);
     }
     Border Panorama(UIElement content,bool home){
         // Use the landscape portion for narrow headers, and keep the eyes visible on wide screens.

@@ -839,10 +839,16 @@ partial class Main {
             foreach(var child in LogicalTreeHelper.GetChildren(obj).OfType<DependencyObject>())
                 foreach(var desc in Tree(child))yield return desc;
         }
-        void Picture(string name,int width=1074,int height=717){
+        void Picture(string name,int width=1074,int height=761){
             shell.HorizontalAlignment=HorizontalAlignment.Left;shell.VerticalAlignment=VerticalAlignment.Top;
             shell.Width=width;shell.Height=height;shell.UpdateLayout();
             if(Math.Abs(shell.ActualWidth-width)>.5||Math.Abs(shell.ActualHeight-height)>.5)throw new Exception("Unexpected theme test size");
+            var links=nav.Children.OfType<Button>().ToArray();
+            Check(links.Length==5+Settings.Games.Length&&navScroll.ComputedVerticalScrollBarVisibility!=Visibility.Visible&&
+                navScroll.ScrollableHeight==0&&links.All(b=>{
+                    var bounds=b.TransformToAncestor(navScroll).TransformBounds(new Rect(b.RenderSize));
+                    return b.IsVisible&&bounds.Top>=-.5&&bounds.Bottom<=navScroll.ActualHeight+.5&&bounds.Height>0;
+                }),$"all sidebar buttons visible {name} {height} ({navScroll.ExtentHeight:F1}/{navScroll.ViewportHeight:F1})");
             if(endfield){
                 var mark=Tree(page).OfType<TextBlock>().Single(t=>t.Text=="ENDFIELD");
                 var bounds=mark.TransformToAncestor(shell).TransformBounds(new Rect(mark.RenderSize));
@@ -865,7 +871,10 @@ partial class Main {
         try{
             s.Guides=[];s.Library=[];s.GameThemes=true;s.Active=0;ShowPage(-1);
             Check(Title.Contains("lumoway")&&Has(shell,"lumoway"),"lumoway window and sidebar");
-            Check(wind&&appearance.IsVisible,"home theme");Picture("wind-empty");
+            Check(wind&&appearance.IsVisible,"home theme");
+            Picture("previous-height",1074,717);
+            Picture("short-desktop",1074,680);
+            Picture("wind-empty");
             Check(Has(nav,"暂未适配"),"unadapted game is labelled in themed navigation");
             Tree(page).OfType<TextBox>().First().Text="BV1PyxQ6sEbH";
             Picture("journey-link");
