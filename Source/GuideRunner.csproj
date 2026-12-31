@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>GuideRunner</AssemblyName>
+    <Version>1.0.0</Version>
+    <Product>伴途 · lumoway</Product>
+    <Title>伴途 · lumoway</Title>
+    <RepositoryUrl>https://github.com/SSS19898684/Lumoway</RepositoryUrl>
+    <ApplicationIcon Condition="Exists('wander.ico')">wander.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260627" ExcludeAssets="analyzers" />
+    <PackageReference Include="OpenCvSharp4.runtime.win.slim" Version="4.13.0.20260627" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50"/>
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.win-x64" Version="1.12.31"/>
+    <Reference Include="sherpa-onnx"><HintPath>lib\sherpa-onnx.dll</HintPath></Reference>
+    <Content Include="..\Models\zh\kws\*" CopyToOutputDirectory="PreserveNewest" Link="Models\kws\%(Filename)%(Extension)"/>
+    <Content Include="..\LICENSE" Link="Notices\Lumoway-MIT.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Notices\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="使用说明.txt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="bridge.js" />
+    <EmbeddedResource Include="OrangeSoda.png" />
+    <EmbeddedResource Include="paimon.png;Sparxie.jpg;Remielle.jpg;Alf.jpg;Ruby.jpg;Rossi.jpg;Sela.jpg;Portraits\*.png;wander.png;BundledCatalog.json" />
+    <Content Include="..\Models\zh\*" CopyToOutputDirectory="PreserveNewest" Link="Models\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(IntermediateOutputPath)LumowayInstaller.exe" LogicalName="LumowayInstaller.exe" />
+  </ItemGroup>
+  <Target Name="BuildInstaller" BeforeTargets="PrepareResources" Inputs="UpdateInstaller.cs;$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)LumowayInstaller.exe">
+    <Exec Command="&quot;$(WINDIR)\Microsoft.NET\Framework64\v4.0.30319\csc.exe&quot; /nologo /target:winexe /define:INSTALLER /optimize+ /reference:System.Windows.Forms.dll /out:&quot;$(IntermediateOutputPath)LumowayInstaller.exe&quot; UpdateInstaller.cs" />
+  </Target>
+  <!-- The optional OpenCV analyzer requires Roslyn 4.14. The bundled SDK uses 4.11. -->
+  <Target Name="SkipNewerOpenCvAnalyzer" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.Filename)' == 'OpenCvSharp.Analyzers'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="PortableLauncher" AfterTargets="Publish" Condition="'$(PortableHostPath)' != ''">
+    <CreateAppHost AppHostSourcePath="$(AppHostSourcePath)" AppHostDestinationPath="$(PortableHostPath)"
+        AppBinaryName="App\GuideRunner.dll" IntermediateAssembly="@(IntermediateAssembly->'%(FullPath)')"
+        WindowsGraphicalUserInterface="true" />
+  </Target>
+</Project>

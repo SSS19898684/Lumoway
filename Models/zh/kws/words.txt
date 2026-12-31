@@ -1,0 +1,26 @@
+d ōng b iān @东边
+x ī b iān @西边
+n án b iān @南边
+b ěi b iān @北边
+d ōng b ěi f āng x iàng @东北方向
+d ōng n án f āng x iàng @东南方向
+x ī b ěi f āng x iàng @西北方向
+x ī n án f āng x iàng @西南方向
+t ú y òu b iān @图右边
+t ú z uǒ b iān @图左边
+d ì t ú z uǒ @地图左
+d ì t ú d e z uǒ @地图的左
+d ì t ú y òu @地图右
+d ì t ú d e y òu @地图的右
+d ì t ú z uǒ x ià @地图左下
+d ì t ú d e z uǒ x ià @地图的左下
+d ì t ú y òu x ià @地图右下
+d ì t ú d e y òu x ià @地图的右下
+d ì t ú z uǒ sh àng @地图左上
+d ì t ú d e z uǒ sh àng @地图的左上
+d ì t ú y òu sh àng @地图右上
+d ì t ú d e y òu sh àng @地图的右上
+d ì t ú sh àng f āng @地图上方
+d ì t ú d e sh àng f āng @地图的上方
+d ì t ú x ià f āng @地图下方
+d ì t ú d e x ià f āng @地图的下方

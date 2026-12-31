@@ -1,0 +1,20 @@
+﻿lumoway (GuideRunner)
+Original Lumoway code is MIT licensed. See LICENSE in the repository or Lumoway-MIT.txt in the app.
+The code license excludes artwork, game assets, third-party software and models.
+Game names, characters, illustrations, screenshots and logos belong to their respective owners.
+.NET 8 Windows Desktop runtime / Microsoft
+Microsoft.Web.WebView2 1.0.4402.50
+org.k2fsa.sherpa.onnx 1.12.31 and win-x64 native runtime / Apache 2.0
+https://github.com/k2-fsa/sherpa-onnx
+Copyright 2019-2023 Xiaomi Corporation
+ONNX Runtime / Microsoft / MIT
+https://github.com/microsoft/onnxruntime
+Selected quantized model files and token vocabularies from the following public model archives
+https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23.tar.bz2
+https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20.tar.bz2
+Custom application vocabulary files: directions.txt, kws/words.txt.
+This tool is independent and is not affiliated with Bilibili or any game publisher. No walkthrough videos are bundled.
+OpenCvSharp4 and OpenCvSharp4.runtime.win.slim 4.13.0.20260627 / Apache 2.0 
+https://github.com/shimat/opencvsharp
+OpenCV 4.13 / Apache 2.0 https://github.com/opencv/opencv
+The Apache 2.0 license text is included in sherpa-onnx-Apache-2.0.txt.
